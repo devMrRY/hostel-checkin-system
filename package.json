@@ -7,10 +7,14 @@
     "typecheck": "tsc --noEmit",
     "mcp": "tsx src/mcp-server.ts",
     "check:tools": "tsx scripts/check-tools.ts",
+    "test:loop": "tsx scripts/test-loop.ts",
+    "cli": "tsx scripts/cli.ts",
     "reset-data": "tsx scripts/reset-data.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "dotenv": "^18.0.10",
+    "openai": "^7.71.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
