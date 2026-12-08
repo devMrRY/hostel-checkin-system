@@ -1,0 +1,21 @@
+{
+  "name": "sunrise-hostel-concierge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "mcp": "tsx src/mcp-server.ts",
+    "check:tools": "tsx scripts/check-tools.ts",
+    "reset-data": "tsx scripts/reset-data.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(npx tsc --noEmit)",
+      "Bash(npm run typecheck)",
+      "Bash(npm run check:tools)",
+      "Bash(npm run -s check:tools)",
+      "Bash(npm run reset-data)",
+      "Bash(npm run -s reset-data)",
+      "Bash(npx tsx scripts/*)",
+      "Bash(npm ls *)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
+  }
+}
