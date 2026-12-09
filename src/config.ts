@@ -19,5 +19,7 @@ export const APPROVAL_REQUIRED = new Set<string>(["request_stay_action"]);
 
 /** Today's date (YYYY-MM-DD); TODAY env overrides for reproducible demos. */
 export function today(): string {
-  return process.env.TODAY ?? new Date().toISOString().slice(0, 10);
+  if (process.env.TODAY) return process.env.TODAY;
+  const d = new Date(); // local date, not UTC (toISOString would be a day off early morning in IST)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }

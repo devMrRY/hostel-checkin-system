@@ -11,7 +11,8 @@
     "cli": "tsx scripts/cli.ts",
     "reset-data": "tsx scripts/reset-data.ts",
     "start": "tsx src/server.ts",
-    "test:context": "tsx scripts/test-context.ts"
+    "test:context": "tsx scripts/test-context.ts",
+    "reference": "tsx scripts/reference-runs.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
