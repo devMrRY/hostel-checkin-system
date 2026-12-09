@@ -12,6 +12,8 @@ const cases: [string, string, Record<string, unknown>, ToolMeta | undefined][] =
   ["R1 own booking", "get_booking", {}, G305],
   ["R3 other room blocked", "get_booking", { room: "204" }, G305],
   ["own room explicitly", "get_booking", { room: "305" }, G305],
+  ["own room as 'Room 305'", "get_booking", { room: "Room 305" }, G305],
+  ["other room as 'Room 204'", "get_booking", { room: "Room 204" }, G305],
   ["booking not found", "get_booking", {}, GHOST],
   ["no session meta", "get_booking", {}, undefined],
   ["checkout dry-run", "request_stay_action", { action: "check_out", time: "2026-12-09T07:00:00" }, { ...G305, dryRun: true }],

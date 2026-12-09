@@ -50,6 +50,9 @@ function safe<A>(fn: (args: A, meta: Record<string, unknown> | undefined) => Too
   };
 }
 
+/** "Room 305", " room no. 305 " and "305" all compare equal; anything else stays different (fails closed). */
+const normalizeRoom = (r: string) => r.trim().toLowerCase().replace(/^room\s*(no\.?|number|#)?\s*/, "");
+
 const ISO_DATETIME = z.iso.datetime({ local: true, offset: true });
 
 const server = new McpServer({ name: "sunrise-hostel", version: "1.0.0" });
@@ -67,7 +70,7 @@ server.registerTool(
   safe<{ room?: string }>(({ room }, meta) => {
     const ctx = readContext(meta);
     if (!ctx) return fail("No guest session. Please log in again.");
-    if (room !== undefined && room.trim() !== ctx.room) {
+    if (room !== undefined && normalizeRoom(room) !== normalizeRoom(ctx.room)) {
       return fail("Access denied: you can only view the booking for your own room.");
     }
     const booking = findByGuestId(ctx.guestId);

@@ -10,7 +10,8 @@
     "test:loop": "tsx scripts/test-loop.ts",
     "cli": "tsx scripts/cli.ts",
     "reset-data": "tsx scripts/reset-data.ts",
-    "start": "tsx src/server.ts"
+    "start": "tsx src/server.ts",
+    "test:context": "tsx scripts/test-context.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
