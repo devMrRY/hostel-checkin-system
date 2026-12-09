@@ -163,6 +163,19 @@ await test("LLM failure -> friendly reply; next message merges, no consecutive u
   assertWellFormed(s.messages);
 });
 
+await test("short-term memory: earlier turns are sent to the LLM", async () => {
+  const s = createSession("G305")!;
+  const seen: MessageParam[][] = [];
+  const replies = [resp("Hello!"), resp("Your last message was: hi")];
+  const a = new Agent(mcp, async (_id, _sys, msgs) => { seen.push(structuredClone(msgs)); return replies.shift()!; });
+  await a.init();
+  await a.run(s, "hi");
+  await a.run(s, "what was my last message?");
+  assert.deepEqual(seen[1].map((m) => [m.role, m.content]), [
+    ["user", "hi"], ["assistant", "Hello!"], ["user", "what was my last message?"],
+  ]);
+});
+
 copyFileSync(SEED_FILE, DATA_FILE);
 await mcp.close();
 console.log(results.join("\n"));

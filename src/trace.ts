@@ -4,6 +4,7 @@ import { TRACE_DIR } from "./config";
 
 export type TraceEvent =
   | { kind: "user_message"; text: string }
+  | { kind: "server_error"; error: string }
   | { kind: "llm_call"; model: string; stop_reason: string | null; usage: unknown; content: unknown }
   | { kind: "llm_error"; error: string }
   | { kind: "tool_call"; name: string; args: unknown; meta: unknown; result: string; isError: boolean; mode: "auto" | "dry_run" | "approved" }

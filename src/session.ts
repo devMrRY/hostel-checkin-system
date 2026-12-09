@@ -21,6 +21,8 @@ export interface Session {
   name: string;
   messages: MessageParam[];
   pending?: Pending;
+  /** What the guest saw in the chat UI (for restoring the page after a refresh). */
+  transcript: { from: "user" | "agent" | "system"; text: string }[];
 }
 
 const sessions = new Map<string, Session>();
@@ -29,11 +31,15 @@ const sessions = new Map<string, Session>();
 export function createSession(guestId: string): Session | null {
   const booking = findByGuestId(guestId);
   if (!booking) return null;
-  const s: Session = { id: randomUUID(), guestId, room: booking.room, name: booking.name, messages: [] };
+  const s: Session = { id: randomUUID(), guestId, room: booking.room, name: booking.name, messages: [], transcript: [] };
   sessions.set(s.id, s);
   return s;
 }
 
 export function getSession(id: string): Session | undefined {
   return sessions.get(id);
+}
+
+export function deleteSession(id: string): void {
+  sessions.delete(id);
 }

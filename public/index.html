@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sunrise Hostel Concierge</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav>
+    <span class="brand">☀ Sunrise Hostel Concierge</span>
+    <span class="spacer"></span>
+    <span id="who" hidden></span>
+    <button id="logoutBtn" class="ghost" hidden>Log out</button>
+  </nav>
+
+  <main>
+    <section id="login" hidden>
+      <div class="card">
+        <div class="sun" aria-hidden="true">☀</div>
+        <h2>Welcome to Sunrise Hostel</h2>
+        <p class="sub">Choose a guest to sign in. Your concierge can look up your booking and help with check-in and checkout.</p>
+        <div id="guests" role="radiogroup" aria-label="Guest"></div>
+        <button id="loginBtn" class="primary" disabled>Sign in</button>
+        <p class="note">Demo mode: mock login, no password. All data is fictional.</p>
+      </div>
+    </section>
+
+    <section id="chat" hidden>
+      <div id="log" aria-live="polite"></div>
+      <div id="approval" hidden>
+        <p><strong>Approval required:</strong> <span id="summary"></span></p>
+        <button id="approveBtn" class="ok">Approve</button>
+        <button id="rejectBtn" class="no">Reject</button>
+      </div>
+      <form id="form">
+        <input id="msg" autocomplete="off" placeholder="Ask about your booking, check-in or checkout…" />
+        <button id="send">Send</button>
+      </form>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
