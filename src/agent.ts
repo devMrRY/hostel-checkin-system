@@ -44,8 +44,8 @@ function systemPrompt(s: Session): string {
 export class Agent {
   private tools: FunctionTool[] = [];
 
-  /** `llm` is injectable so the loop can be tested offline with a scripted model. */
-  constructor(private mcp: HostelMcpClient, private llm: typeof chat = chat) {}
+  /** `llm` and `maxSteps` are injectable so the loop can be tested offline with a scripted model. */
+  constructor(private mcp: HostelMcpClient, private llm: typeof chat = chat, private maxSteps = MAX_STEPS) {}
 
   async init(): Promise<void> {
     this.tools = toOpenAiTools(await this.mcp.listTools());
@@ -103,14 +103,14 @@ export class Agent {
       }
 
       const fnCalls = calls as ToolCall[]; // non-function calls are answered with an error in handleCalls
-      if (steps >= MAX_STEPS) {
+      if (steps >= this.maxSteps) {
         // Never leave a dangling tool_call in history.
         for (const c of fnCalls) trace(s.id, { kind: "tool_skipped", name: c.function?.name, args: c.function?.arguments, reason: "step limit" });
         this.closeRound(s, fnCalls, {}, NOT_EXECUTED_LIMIT);
         trace(s.id, { kind: "step_limit", steps });
         return this.reply(
           s,
-          `I stopped after ${steps} tool step${steps === 1 ? "" : "s"} without finishing (limit: ${MAX_STEPS}). Please try rephrasing or asking one thing at a time.`,
+          `I stopped after ${steps} tool step${steps === 1 ? "" : "s"} without finishing (limit: ${this.maxSteps}). Please try rephrasing or asking one thing at a time.`,
         );
       }
 

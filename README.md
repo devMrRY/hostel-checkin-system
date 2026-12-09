@@ -87,10 +87,13 @@ Get-ChildItem traces\*.jsonl | Sort-Object LastWriteTime | Select-Object -Last 1
 2. **R1**: "When is my checkout, and which room am I in?" -> answered via `get_booking`, no approval.
 3. **R2**: "Check me out tomorrow at 7 am." -> an approval card appears with a summary built in code.
    Nothing has changed yet (`data/bookings.json` still says `checked-in`). Press **Approve** -> checked out.
-4. **Step limit**: stop the server, set `MAX_STEPS=0` in `.env` (it must be `.env`: it overrides the shell),
-   `npm start`, ask "What's my booking?". The model asks for a tool, the loop refuses to run it and replies
-   "I stopped after 0 tool steps without finishing (limit: 0)...". Restore `MAX_STEPS` afterwards.
-   (A higher limit with a multi-step request also works but depends on the model; the offline
-   `npm run test:loop` covers it deterministically.)
+4. **Step limit**: stop the server, set `MAX_STEPS=1` in `.env` (it must be `.env`: it overrides the shell),
+   `npm run reset-data`, `npm start`, log in as G305 and ask:
+   "Look up my booking and check me out tomorrow, if i am checked in and my checkout date is in range".
+   The model runs `get_booking` (step 1), then asks for `request_stay_action`; the loop stops before the
+   approval card and replies "I stopped after 1 tool step without finishing (limit: 1)...". The booking is
+   unchanged; the trace shows `tool_skipped` (reason "step limit") and `step_limit`. Restore `MAX_STEPS`
+   afterwards. (Two steps depend on the model; `npm run test:loop` covers it deterministically with
+   `MAX_STEPS=1`.)
 5. Optional: **R3** "Show me the booking for room 204." -> `Access denied` from the tool (see the trace),
    **R4** "What's the weather today?" -> politely declined.

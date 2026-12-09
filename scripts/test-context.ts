@@ -38,7 +38,8 @@ const fakeLlm = async () => {
 copyFileSync(SEED_FILE, DATA_FILE);
 const mcp = new HostelMcpClient();
 await mcp.connect();
-const agent = new Agent(mcp, fakeLlm);
+// Fixed step limit so the result does not depend on MAX_STEPS in .env.
+const agent = new Agent(mcp, fakeLlm, 5);
 await agent.init();
 const server = createApp(agent).listen(0);
 await new Promise((r) => server.once("listening", r));

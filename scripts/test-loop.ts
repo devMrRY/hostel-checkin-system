@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { copyFileSync } from "node:fs";
 import { Agent } from "../src/agent";
-import { DATA_FILE, MAX_STEPS, SEED_FILE } from "../src/config";
+import { DATA_FILE, SEED_FILE } from "../src/config";
 import { findByGuestId } from "../src/data";
 import type { LlmResponse, MessageParam } from "../src/llm";
 import { HostelMcpClient } from "../src/mcp-client";
@@ -49,7 +49,7 @@ function scripted(...responses: (LlmResponse | Error)[]) {
   };
 }
 async function agent(...responses: (LlmResponse | Error)[]) {
-  const a = new Agent(mcp, scripted(...responses));
+  const a = new Agent(mcp, scripted(...responses), 5); // fixed: independent of MAX_STEPS in .env
   await a.init();
   return a;
 }
@@ -139,17 +139,36 @@ await test("new message while pending = rejection; all calls closed", async () =
   assertWellFormed(s.messages);
 });
 
-await test(`step limit stops loop (MAX_STEPS=${MAX_STEPS})`, async () => {
+await test("step limit stops loop (MAX_STEPS=1)", async () => {
   const s = createSession("G305")!;
-  const loopy = Array.from({ length: MAX_STEPS + 2 }, () => resp(null, [call("get_booking", {})]));
-  const a = await agent(...loopy);
+  const loopy = Array.from({ length: 3 }, () => resp(null, [call("get_booking", {})]));
+  const a = new Agent(mcp, scripted(...loopy), 1);
+  await a.init();
   const r = await a.run(s, "loop forever");
-  assert.match((r as any).text, /stopped after/);
+  assert.match((r as any).text, /stopped after 1 tool step without finishing \(limit: 1\)/);
   assert.equal(s.messages.at(-1)!.role, "tool");
   assert.match(String(s.messages.at(-1)!.content), /step limit/);
   assertWellFormed(s.messages);
   const a2 = await agent(resp("Hi again"));
   await a2.run(s, "hello");
+  assertWellFormed(s.messages);
+});
+
+await test("MAX_STEPS=1: lookup runs, then checkout is stopped before approval", async () => {
+  const s = createSession("G305")!;
+  const a = new Agent(mcp, scripted(
+    resp(null, [call("get_booking", {})]),
+    resp(null, [call("request_stay_action", { action: "check_out", time: "2026-12-09T07:00:00" })]),
+  ), 1);
+  await a.init();
+  const r = await a.run(s, "Look up my booking and check me out tomorrow, if i am checked in and my checkout date is in range");
+  assert.equal(r.type, "message", "no approval card");
+  assert.match((r as any).text, /limit: 1/);
+  assert.equal(s.pending, undefined);
+  const tools = toolMsgs(s.messages);
+  assert.match(tools[0], /"status":"checked-in"/);
+  assert.match(tools[1], /step limit/);
+  assert.equal(findByGuestId("G305")!.status, "checked-in", "booking unchanged");
   assertWellFormed(s.messages);
 });
 
